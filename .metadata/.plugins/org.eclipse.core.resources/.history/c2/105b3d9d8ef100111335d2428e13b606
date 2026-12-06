@@ -1,0 +1,23 @@
+package com.bibliotecario.backend.repositories;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.bibliotecario.backend.modal.entites.Borrow;
+
+public interface BorrowRepository extends JpaRepository<Borrow, Long> {
+
+	// Busca pelo RA do aluno
+	List<Borrow> findByStudentCode(String code);
+
+	// Busca pelo codigo de 7 digitos do livro
+	List<Borrow> findByBookCode(Integer code);
+
+	// Busca por parte do nome do bibliotecario, sem diferenciar maiusculas
+	List<Borrow> findByLibrarianNameContainingIgnoreCase(String name);
+
+	// Livro ainda emprestado = emprestimo sem data de devolucao
+	boolean existsByBookIdAndDatereturnIsNull(Long bookId);
+
+}

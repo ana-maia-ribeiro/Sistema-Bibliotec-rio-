@@ -1,0 +1,263 @@
+{
+  "info": {
+    "name": "Borrow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "ra",
+      "value": "K7M2Q"
+    },
+    {
+      "key": "bookCode",
+      "value": "1000000"
+    },
+    {
+      "key": "bookCode2",
+      "value": "1000001"
+    },
+    {
+      "key": "librarianId",
+      "value": "1"
+    },
+    {
+      "key": "borrowId",
+      "value": "1"
+    },
+    {
+      "key": "borrowId2",
+      "value": "2"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 - Emprestar",
+      "item": [
+        {
+          "name": "POST Borrow (por RA e codigo do livro)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('borrowId', pm.response.json().id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/borrow",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student\": {\n    \"code\": \"{{ra}}\"\n  },\n  \"book\": {\n    \"code\": {{bookCode}}\n  },\n  \"librarian\": {\n    \"id\": {{librarianId}}\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "POST Borrow (segundo livro)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set('borrowId2', pm.response.json().id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/borrow",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student\": {\n    \"code\": \"{{ra}}\"\n  },\n  \"book\": {\n    \"code\": {{bookCode2}}\n  },\n  \"librarian\": {\n    \"id\": {{librarianId}}\n  }\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 - Consultar",
+      "item": [
+        {
+          "name": "GET todos",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/borrow"
+          }
+        },
+        {
+          "name": "GET por RA do aluno",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/borrow?ra={{ra}}"
+          }
+        },
+        {
+          "name": "GET por codigo do livro",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/borrow?book={{bookCode}}"
+          }
+        },
+        {
+          "name": "GET por nome do bibliotecario",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/borrow?librarian=marina"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 - Alterar / devolver",
+      "item": [
+        {
+          "name": "PUT Borrow (registrar devolucao)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/borrow/{{borrowId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student\": {\n    \"code\": \"{{ra}}\"\n  },\n  \"book\": {\n    \"code\": {{bookCode}}\n  },\n  \"librarian\": {\n    \"id\": {{librarianId}}\n  },\n  \"datereturn\": \"2026-12-10\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 - Erros esperados",
+      "item": [
+        {
+          "name": "POST livro ja emprestado (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/borrow",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student\": {\n    \"code\": \"{{ra}}\"\n  },\n  \"book\": {\n    \"code\": {{bookCode2}}\n  },\n  \"librarian\": {\n    \"id\": {{librarianId}}\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "POST RA inexistente (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/borrow",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student\": {\n    \"code\": \"ZZZZZ\"\n  },\n  \"book\": {\n    \"code\": {{bookCode}}\n  },\n  \"librarian\": {\n    \"id\": {{librarianId}}\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "POST livro inexistente (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/borrow",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student\": {\n    \"code\": \"{{ra}}\"\n  },\n  \"book\": {\n    \"code\": 9999999\n  },\n  \"librarian\": {\n    \"id\": {{librarianId}}\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "POST sem bibliotecario (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/borrow",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student\": {\n    \"code\": \"{{ra}}\"\n  },\n  \"book\": {\n    \"code\": {{bookCode}}\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "PUT devolucao antes do emprestimo (400)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/borrow/{{borrowId2}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student\": {\n    \"code\": \"{{ra}}\"\n  },\n  \"book\": {\n    \"code\": {{bookCode2}}\n  },\n  \"librarian\": {\n    \"id\": {{librarianId}}\n  },\n  \"datereturn\": \"2000-01-01\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PUT id inexistente (404)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/borrow/999999",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student\": {\n    \"code\": \"{{ra}}\"\n  },\n  \"book\": {\n    \"code\": {{bookCode}}\n  },\n  \"librarian\": {\n    \"id\": {{librarianId}}\n  }\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
