@@ -1,0 +1,11 @@
+package com.bibliotecario.backend.modal.dto;
+
+import jakarta.validation.constraints.NotNull;
+
+/**
+ * Dados recebidos no POST de /BookCollection: o lote a destrinchar.
+ * O codigo de 7 digitos e sempre gerado pelo sistema.
+ */
+public record BookRequest(
+		@NotNull Long archiveId) {
+}

@@ -1,0 +1,18 @@
+package com.bibliotecario.backend.modal.dto;
+
+import java.time.LocalDate;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
+/**
+ * Dados recebidos no POST/PUT de /borrow.
+ * Aluno pelo RA, livro pelo codigo de 7 digitos, bibliotecario pelo id.
+ * datereturn so e usado no PUT, para registrar a devolucao.
+ */
+public record BorrowRequest(
+		@NotBlank String studentCode,
+		@NotNull Integer bookCode,
+		@NotNull Long librarianId,
+		LocalDate datereturn) {
+}

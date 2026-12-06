@@ -1,0 +1,22 @@
+package com.bibliotecario.backend.modal.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
+/**
+ * Dados recebidos no POST/PUT de /Archive.
+ * Nao tem quantity: a quantidade do lote so muda pelas entradas (StockEntry).
+ * Estante, editora e tipo sao informados pelo id.
+ */
+public record ArchiveRequest(
+		@NotBlank String title,
+		String subtitle,
+		@NotBlank String author,
+		@NotNull Integer year,
+		@NotNull Integer edition,
+		Integer volume,
+		String location,
+		@NotNull Long bookcaseId,
+		@NotNull Long publisherId,
+		@NotNull Long typebookId) {
+}
