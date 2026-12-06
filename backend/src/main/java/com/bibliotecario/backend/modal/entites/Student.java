@@ -27,7 +27,6 @@ public class Student {
 	
 	private String email;
 	
-	// RA gerado automaticamente pelo StudentService (5 letras/numeros)
 	@Column(nullable = false, unique = true, length = 5)
 	private String code;
 	
