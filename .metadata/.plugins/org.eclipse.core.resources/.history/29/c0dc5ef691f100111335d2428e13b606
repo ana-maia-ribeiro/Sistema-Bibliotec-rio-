@@ -1,0 +1,5 @@
+package com.bibliotecario.backend.modal.dto;
+
+public class BorrowRequestDTO {
+
+}

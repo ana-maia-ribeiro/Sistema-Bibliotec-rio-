@@ -1,0 +1,10 @@
+package com.bibliotecario.backend.modal.dto;
+
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
+/** Dados recebidos no POST de /StockEntry. Data e hora sao do servidor. */
+public record StockEntryRequest(
+		@NotNull Long archiveId,
+		@NotNull @Positive Integer quantity) {
+}
