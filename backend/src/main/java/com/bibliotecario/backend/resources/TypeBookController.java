@@ -16,62 +16,42 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.bibliotecario.backend.modal.entites.TypeBook;
-import com.bibliotecario.backend.repositories.TypeBookRepository;
+import com.bibliotecario.backend.modal.dto.TypeBookRequest;
+import com.bibliotecario.backend.modal.dto.TypeBookResponse;
+import com.bibliotecario.backend.services.TypeBookService;
 
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/Type")
+@RequestMapping("/book-types")
 public class TypeBookController {
 
-	
 	@Autowired
-	private TypeBookRepository typebookRepository;
+	private TypeBookService typeBookService;
 
-	
-	
 	@GetMapping
-	public List<TypeBook> search(@RequestParam(required = false) Integer code,
-			@RequestParam(required = false) String description) {
-		if (code != null) {
-			return typebookRepository.findByCode(code);
-		}
-		if (description != null) {
-			return typebookRepository.findByDescription(description);
-		}
-		return typebookRepository.findAll();
+	public List<TypeBookResponse> search(@RequestParam(required = false) Integer code, @RequestParam(required = false) String description) {
+		return typeBookService.search(code, description);
 	}
-	
-	
+
 	@PostMapping
-	public ResponseEntity<TypeBook> insert(@Valid @RequestBody TypeBook typeBook) {
-		TypeBook saved = typebookRepository.save(typeBook);
+	public ResponseEntity<TypeBookResponse> insert(@Valid @RequestBody TypeBookRequest request) {
+		TypeBookResponse saved = typeBookService.create(request);
 		URI location = ServletUriComponentsBuilder.fromCurrentRequest()
 				.path("/{id}")
-				.buildAndExpand(saved.getId())
+				.buildAndExpand(saved.id())
 				.toUri();
 		return ResponseEntity.created(location).body(saved);
 	}
-	
+
 	@PutMapping("/{id}")
-	public ResponseEntity<TypeBook> update(@PathVariable Long id, @Valid @RequestBody TypeBook typeBook) {
-		return typebookRepository.findById(id)
-				.map(existing -> {
-					existing.setCode(typeBook.getCode());
-					existing.setDescription(typeBook.getDescription());
-					return ResponseEntity.ok(typebookRepository.save(existing));
-				})
-				.orElse(ResponseEntity.notFound().build());
-	}
-	
-	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> delete(@PathVariable Long id) {
-		if (!typebookRepository.existsById(id)) {
-			return ResponseEntity.notFound().build();
-		}
-		typebookRepository.deleteById(id);
-		return ResponseEntity.noContent().build();
+	public TypeBookResponse update(@PathVariable Long id, @Valid @RequestBody TypeBookRequest request) {
+		return typeBookService.update(id, request);
 	}
 
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Void> delete(@PathVariable Long id) {
+		typeBookService.delete(id);
+		return ResponseEntity.noContent().build();
+	}
 }

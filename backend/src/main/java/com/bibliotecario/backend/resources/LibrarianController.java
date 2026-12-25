@@ -16,60 +16,42 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.bibliotecario.backend.modal.entites.Librarian;
-import com.bibliotecario.backend.repositories.LibrarianRepository;
+import com.bibliotecario.backend.modal.dto.LibrarianRequest;
+import com.bibliotecario.backend.modal.dto.LibrarianResponse;
+import com.bibliotecario.backend.services.LibrarianService;
 
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/librarian")
+@RequestMapping("/librarians")
 public class LibrarianController {
-	
+
 	@Autowired
-	private LibrarianRepository librarianRepository;
+	private LibrarianService librarianService;
 
 	@GetMapping
-	public List<Librarian> search(@RequestParam(required = false) String name,
-			@RequestParam(required = false) String email) {
-		if (name != null) {
-			return librarianRepository.findByName(name);
-		}
-		if (email != null) {
-			return librarianRepository.findByEmail(email);
-		}
-		return librarianRepository.findAll();
+	public List<LibrarianResponse> search(@RequestParam(required = false) String name, @RequestParam(required = false) String email) {
+		return librarianService.search(name, email);
 	}
-	
+
 	@PostMapping
-	public ResponseEntity<Librarian> insert(@Valid @RequestBody Librarian librarian) {
-		Librarian saved = librarianRepository.save(librarian);
+	public ResponseEntity<LibrarianResponse> insert(@Valid @RequestBody LibrarianRequest request) {
+		LibrarianResponse saved = librarianService.create(request);
 		URI location = ServletUriComponentsBuilder.fromCurrentRequest()
 				.path("/{id}")
-				.buildAndExpand(saved.getId())
+				.buildAndExpand(saved.id())
 				.toUri();
 		return ResponseEntity.created(location).body(saved);
 	}
-	
+
 	@PutMapping("/{id}")
-	public ResponseEntity<Librarian> update(@PathVariable Long id, @Valid @RequestBody Librarian librarian) {
-		return librarianRepository.findById(id)
-				.map(existing -> {
-					existing.setName(librarian.getName());
-					existing.setEmail(librarian.getEmail());
-					existing.setEntrance(librarian.getEntrance());
-					existing.setExit(librarian.getExit());
-					return ResponseEntity.ok(librarianRepository.save(existing));
-				})
-				.orElse(ResponseEntity.notFound().build());
-	}
-	
-	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> delete(@PathVariable Long id) {
-		if (!librarianRepository.existsById(id)) {
-			return ResponseEntity.notFound().build();
-		}
-		librarianRepository.deleteById(id);
-		return ResponseEntity.noContent().build();
+	public LibrarianResponse update(@PathVariable Long id, @Valid @RequestBody LibrarianRequest request) {
+		return librarianService.update(id, request);
 	}
 
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Void> delete(@PathVariable Long id) {
+		librarianService.delete(id);
+		return ResponseEntity.noContent().build();
+	}
 }

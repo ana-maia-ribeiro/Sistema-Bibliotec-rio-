@@ -4,11 +4,83 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "librarianId", "value": "1" },
-    { "key": "librarianId2", "value": "2" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "librarianId",
+      "value": "1"
+    },
+    {
+      "key": "librarianId2",
+      "value": "2"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@biblioteca.local"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "description": "Copie aqui o ADMIN_PASSWORD do .env (nao versionar a senha)"
+    }
   ],
   "item": [
+    {
+      "name": "0 - Login",
+      "item": [
+        {
+          "name": "POST Login ADMIN (salva {{token}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"login ok (200)\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.globals.set(\"token\", body.token);",
+                  "console.log(\"token salvo para o perfil\", body.role);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Rode primeiro. Preencha a variavel adminPassword da colecao com o ADMIN_PASSWORD do .env. O token fica na variavel global {{token}} e vale para todas as colecoes."
+          }
+        }
+      ]
+    },
     {
       "name": "1 - Cadastrar",
       "item": [
@@ -28,9 +100,17 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/Librarian",
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Marina Souza\",\n  \"email\": \"marina.souza@example.com\",\n  \"entrance\": \"08:00:00\",\n  \"exit\": \"14:00:00\"\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/librarians",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Marina Souza\",\n  \"email\": \"marina.souza@example.com\",\n  \"entrance\": \"08:00:00\",\n  \"exit\": \"14:00:00\",\n  \"password\": \"marina123\"\n}"
+            }
           }
         },
         {
@@ -49,9 +129,17 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/Librarian",
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Carlos Lima\",\n  \"email\": \"carlos.lima@example.com\",\n  \"entrance\": \"14:00:00\",\n  \"exit\": \"20:00:00\"\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/librarians",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Carlos Lima\",\n  \"email\": \"carlos.lima@example.com\",\n  \"entrance\": \"14:00:00\",\n  \"exit\": \"20:00:00\",\n  \"password\": \"senha123\"\n}"
+            }
           }
         }
       ]
@@ -61,15 +149,24 @@
       "item": [
         {
           "name": "GET todos",
-          "request": { "method": "GET", "url": "{{baseUrl}}/Librarian" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/librarians"
+          }
         },
         {
           "name": "GET por nome",
-          "request": { "method": "GET", "url": "{{baseUrl}}/Librarian?name=Marina%20Souza" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/librarians?name=Marina%20Souza"
+          }
         },
         {
           "name": "GET por email",
-          "request": { "method": "GET", "url": "{{baseUrl}}/Librarian?email=carlos.lima@example.com" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/librarians?email=carlos.lima@example.com"
+          }
         }
       ]
     },
@@ -80,14 +177,25 @@
           "name": "PUT Librarian (muda horario)",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/Librarian/{{librarianId}}",
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Marina Souza\",\n  \"email\": \"marina.souza@example.com\",\n  \"entrance\": \"09:00:00\",\n  \"exit\": \"15:00:00\"\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/librarians/{{librarianId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Marina Souza\",\n  \"email\": \"marina.souza@example.com\",\n  \"entrance\": \"09:00:00\",\n  \"exit\": \"15:00:00\",\n  \"password\": \"marina123\"\n}"
+            }
           }
         },
         {
           "name": "DELETE Librarian (tarde)",
-          "request": { "method": "DELETE", "url": "{{baseUrl}}/Librarian/{{librarianId2}}" }
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/librarians/{{librarianId2}}"
+          }
         }
       ]
     },
@@ -98,34 +206,281 @@
           "name": "POST sem email (400)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/Librarian",
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sem Email\",\n  \"entrance\": \"08:00:00\",\n  \"exit\": \"14:00:00\"\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/librarians",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sem Email\",\n  \"entrance\": \"08:00:00\",\n  \"exit\": \"14:00:00\",\n  \"password\": \"senha123\"\n}"
+            }
           }
         },
         {
-          "name": "POST hora sem segundos (400)",
+          "name": "POST hora invalida (400)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/Librarian",
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Hora Errada\",\n  \"email\": \"hora.errada@example.com\",\n  \"entrance\": \"08:00\",\n  \"exit\": \"14:00\"\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/librarians",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hora Errada\",\n  \"email\": \"hora.errada@example.com\",\n  \"entrance\": \"25:00:00\",\n  \"exit\": \"14:00:00\",\n  \"password\": \"senha123\"\n}"
+            }
           }
         },
         {
           "name": "PUT id inexistente (404)",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/Librarian/999999",
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Ninguem\",\n  \"email\": \"ninguem@example.com\",\n  \"entrance\": \"08:00:00\",\n  \"exit\": \"14:00:00\"\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/librarians/999999",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ninguem\",\n  \"email\": \"ninguem@example.com\",\n  \"entrance\": \"08:00:00\",\n  \"exit\": \"14:00:00\",\n  \"password\": \"senha123\"\n}"
+            }
           }
         },
         {
           "name": "DELETE id inexistente (404)",
-          "request": { "method": "DELETE", "url": "{{baseUrl}}/Librarian/999999" }
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/librarians/999999"
+          }
+        },
+        {
+          "name": "POST sem senha (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/librarians",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "librarians"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sem Senha\",\n  \"email\": \"sem.senha@example.com\",\n  \"entrance\": \"08:00:00\",\n  \"exit\": \"14:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST perfil STUDENT (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/librarians",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "librarians"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Perfil Errado\",\n  \"email\": \"perfil.errado@example.com\",\n  \"entrance\": \"08:00:00\",\n  \"exit\": \"14:00:00\",\n  \"password\": \"senha123\",\n  \"role\": \"STUDENT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 - Perfis",
+      "item": [
+        {
+          "name": "POST Librarian ADMIN (role ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/librarians",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "librarians"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Coordenadora\",\n  \"email\": \"coordenadora@example.com\",\n  \"entrance\": \"08:00:00\",\n  \"exit\": \"17:00:00\",\n  \"password\": \"senha123\",\n  \"role\": \"ADMIN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST Login como LIBRARIAN (salva {{librarianToken}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"login ok (200)\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.globals.set(\"librarianToken\", body.token);",
+                  "console.log(\"librarianToken salvo para o perfil\", body.role);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"marina.souza@example.com\",\n  \"password\": \"marina123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "LIBRARIAN"
+          }
+        },
+        {
+          "name": "GET /librarians como LIBRARIAN (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/librarians",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "librarians"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{librarianToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /librarians como LIBRARIAN (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/librarians",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "librarians"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{librarianToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nao Pode\",\n  \"email\": \"nao.pode@example.com\",\n  \"entrance\": \"08:00:00\",\n  \"exit\": \"14:00:00\",\n  \"password\": \"senha123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
 }

@@ -16,64 +16,42 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.bibliotecario.backend.modal.entites.Course;
-import com.bibliotecario.backend.repositories.CourseRepository;
+import com.bibliotecario.backend.modal.dto.CourseRequest;
+import com.bibliotecario.backend.modal.dto.CourseResponse;
+import com.bibliotecario.backend.services.CourseService;
 
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/course")
+@RequestMapping("/courses")
 public class CourseController {
-	
+
 	@Autowired
-	private CourseRepository courseRepository;
-	
-	
+	private CourseService courseService;
+
 	@GetMapping
-	public List<Course> search(@RequestParam(required = false) Integer nivel,
-			@RequestParam(required = false) String description, @RequestParam(required = false) String classroom) {
-		if (nivel != null) {
-			return courseRepository.findByNivel(nivel) ;
-		}
-		if (description != null) {
-			return courseRepository.findByDescription(description);
-		}
-		if (classroom != null) {
-			return courseRepository.findByClassroom(classroom);
-		}
-		return courseRepository.findAll();
+	public List<CourseResponse> search(@RequestParam(required = false) Integer nivel, @RequestParam(required = false) String description, @RequestParam(required = false) String classroom) {
+		return courseService.search(nivel, description, classroom);
 	}
-	
+
 	@PostMapping
-	public ResponseEntity<Course> insert(@Valid @RequestBody Course course) {
-		Course saved = courseRepository.save(course);
+	public ResponseEntity<CourseResponse> insert(@Valid @RequestBody CourseRequest request) {
+		CourseResponse saved = courseService.create(request);
 		URI location = ServletUriComponentsBuilder.fromCurrentRequest()
 				.path("/{id}")
-				.buildAndExpand(saved.getId())
+				.buildAndExpand(saved.id())
 				.toUri();
 		return ResponseEntity.created(location).body(saved);
 	}
 
-	
 	@PutMapping("/{id}")
-	public ResponseEntity<Course> update(@PathVariable Long id, @Valid @RequestBody Course course) {
-		return courseRepository.findById(id)
-				.map(existing -> {
-					existing.setClassroom(course.getClassroom());
-					existing.setDescription(course.getDescription());
-					existing.setNivel(course.getNivel());
-					existing.setRunner(course.getRunner());
-					return ResponseEntity.ok(courseRepository.save(existing));
-				})
-				.orElse(ResponseEntity.notFound().build());
+	public CourseResponse update(@PathVariable Long id, @Valid @RequestBody CourseRequest request) {
+		return courseService.update(id, request);
 	}
-	
+
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> delete(@PathVariable Long id) {
-		if (!courseRepository.existsById(id)) {
-			return ResponseEntity.notFound().build();
-		}
-		courseRepository.deleteById(id);
+		courseService.delete(id);
 		return ResponseEntity.noContent().build();
 	}
 }

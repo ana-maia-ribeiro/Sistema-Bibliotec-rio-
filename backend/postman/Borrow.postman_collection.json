@@ -31,9 +31,72 @@
     {
       "key": "borrowId2",
       "value": "2"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@biblioteca.local"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "description": "Copie aqui o ADMIN_PASSWORD do .env (nao versionar a senha)"
     }
   ],
   "item": [
+    {
+      "name": "0 - Login",
+      "item": [
+        {
+          "name": "POST Login ADMIN (salva {{token}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"login ok (200)\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.globals.set(\"token\", body.token);",
+                  "console.log(\"token salvo para o perfil\", body.role);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Rode primeiro. Preencha a variavel adminPassword da colecao com o ADMIN_PASSWORD do .env. O token fica na variavel global {{token}} e vale para todas as colecoes."
+          }
+        }
+      ]
+    },
     {
       "name": "1 - Emprestar",
       "item": [
@@ -59,10 +122,10 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/borrow",
+            "url": "{{baseUrl}}/borrows",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"student\": {\n    \"code\": \"{{ra}}\"\n  },\n  \"book\": {\n    \"code\": {{bookCode}}\n  },\n  \"librarian\": {\n    \"id\": {{librarianId}}\n  }\n}"
+              "raw": "{\n  \"studentCode\": \"{{ra}}\",\n  \"bookCode\": {{bookCode}},\n  \"librarianId\": {{librarianId}}\n}"
             }
           }
         },
@@ -88,10 +151,10 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/borrow",
+            "url": "{{baseUrl}}/borrows",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"student\": {\n    \"code\": \"{{ra}}\"\n  },\n  \"book\": {\n    \"code\": {{bookCode2}}\n  },\n  \"librarian\": {\n    \"id\": {{librarianId}}\n  }\n}"
+              "raw": "{\n  \"studentCode\": \"{{ra}}\",\n  \"bookCode\": {{bookCode2}},\n  \"librarianId\": {{librarianId}}\n}"
             }
           }
         }
@@ -104,28 +167,28 @@
           "name": "GET todos",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/borrow"
+            "url": "{{baseUrl}}/borrows"
           }
         },
         {
           "name": "GET por RA do aluno",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/borrow?ra={{ra}}"
+            "url": "{{baseUrl}}/borrows?ra={{ra}}"
           }
         },
         {
           "name": "GET por codigo do livro",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/borrow?book={{bookCode}}"
+            "url": "{{baseUrl}}/borrows?book={{bookCode}}"
           }
         },
         {
           "name": "GET por nome do bibliotecario",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/borrow?librarian=marina"
+            "url": "{{baseUrl}}/borrows?librarian=marina"
           }
         }
       ]
@@ -143,10 +206,10 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/borrow/{{borrowId}}",
+            "url": "{{baseUrl}}/borrows/{{borrowId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"student\": {\n    \"code\": \"{{ra}}\"\n  },\n  \"book\": {\n    \"code\": {{bookCode}}\n  },\n  \"librarian\": {\n    \"id\": {{librarianId}}\n  },\n  \"datereturn\": \"2026-12-10\"\n}"
+              "raw": "{\n  \"studentCode\": \"{{ra}}\",\n  \"bookCode\": {{bookCode}},\n  \"librarianId\": {{librarianId}},\n  \"datereturn\": \"2026-12-10\"\n}"
             }
           }
         }
@@ -165,10 +228,10 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/borrow",
+            "url": "{{baseUrl}}/borrows",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"student\": {\n    \"code\": \"{{ra}}\"\n  },\n  \"book\": {\n    \"code\": {{bookCode2}}\n  },\n  \"librarian\": {\n    \"id\": {{librarianId}}\n  }\n}"
+              "raw": "{\n  \"studentCode\": \"{{ra}}\",\n  \"bookCode\": {{bookCode2}},\n  \"librarianId\": {{librarianId}}\n}"
             }
           }
         },
@@ -182,10 +245,10 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/borrow",
+            "url": "{{baseUrl}}/borrows",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"student\": {\n    \"code\": \"ZZZZZ\"\n  },\n  \"book\": {\n    \"code\": {{bookCode}}\n  },\n  \"librarian\": {\n    \"id\": {{librarianId}}\n  }\n}"
+              "raw": "{\n  \"studentCode\": \"ZZZZZ\",\n  \"bookCode\": {{bookCode}},\n  \"librarianId\": {{librarianId}}\n}"
             }
           }
         },
@@ -199,10 +262,10 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/borrow",
+            "url": "{{baseUrl}}/borrows",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"student\": {\n    \"code\": \"{{ra}}\"\n  },\n  \"book\": {\n    \"code\": 9999999\n  },\n  \"librarian\": {\n    \"id\": {{librarianId}}\n  }\n}"
+              "raw": "{\n  \"studentCode\": \"{{ra}}\",\n  \"bookCode\": 9999999,\n  \"librarianId\": {{librarianId}}\n}"
             }
           }
         },
@@ -216,10 +279,10 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/borrow",
+            "url": "{{baseUrl}}/borrows",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"student\": {\n    \"code\": \"{{ra}}\"\n  },\n  \"book\": {\n    \"code\": {{bookCode}}\n  }\n}"
+              "raw": "{\n  \"studentCode\": \"{{ra}}\",\n  \"bookCode\": {{bookCode}}\n}"
             }
           }
         },
@@ -233,10 +296,10 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/borrow/{{borrowId2}}",
+            "url": "{{baseUrl}}/borrows/{{borrowId2}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"student\": {\n    \"code\": \"{{ra}}\"\n  },\n  \"book\": {\n    \"code\": {{bookCode2}}\n  },\n  \"librarian\": {\n    \"id\": {{librarianId}}\n  },\n  \"datereturn\": \"2000-01-01\"\n}"
+              "raw": "{\n  \"studentCode\": \"{{ra}}\",\n  \"bookCode\": {{bookCode2}},\n  \"librarianId\": {{librarianId}},\n  \"datereturn\": \"2000-01-01\"\n}"
             }
           }
         },
@@ -250,14 +313,24 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/borrow/999999",
+            "url": "{{baseUrl}}/borrows/999999",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"student\": {\n    \"code\": \"{{ra}}\"\n  },\n  \"book\": {\n    \"code\": {{bookCode}}\n  },\n  \"librarian\": {\n    \"id\": {{librarianId}}\n  }\n}"
+              "raw": "{\n  \"studentCode\": \"{{ra}}\",\n  \"bookCode\": {{bookCode}},\n  \"librarianId\": {{librarianId}}\n}"
             }
           }
         }
       ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
 }

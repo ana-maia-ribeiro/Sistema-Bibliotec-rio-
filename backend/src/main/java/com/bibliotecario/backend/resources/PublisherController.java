@@ -16,57 +16,42 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.bibliotecario.backend.modal.entites.Publisher;
-import com.bibliotecario.backend.repositories.PublisherRepository;
+import com.bibliotecario.backend.modal.dto.PublisherRequest;
+import com.bibliotecario.backend.modal.dto.PublisherResponse;
+import com.bibliotecario.backend.services.PublisherService;
 
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/publisher")
+@RequestMapping("/publishers")
 public class PublisherController {
 
 	@Autowired
-	private PublisherRepository publisherRepository;
+	private PublisherService publisherService;
 
 	@GetMapping
-	public List<Publisher> search(@RequestParam(required = false) Integer code,
-			@RequestParam(required = false) String description) {
-		if (code != null) {
-			return publisherRepository.findByCode(code);
-		}
-		if (description != null) {
-			return publisherRepository.findByDescriptionContainingIgnoreCase(description);
-		}
-		return publisherRepository.findAll();
+	public List<PublisherResponse> search(@RequestParam(required = false) Integer code, @RequestParam(required = false) String description) {
+		return publisherService.search(code, description);
 	}
 
 	@PostMapping
-	public ResponseEntity<Publisher> insert(@Valid @RequestBody Publisher publisher) {
-		Publisher saved = publisherRepository.save(publisher);
+	public ResponseEntity<PublisherResponse> insert(@Valid @RequestBody PublisherRequest request) {
+		PublisherResponse saved = publisherService.create(request);
 		URI location = ServletUriComponentsBuilder.fromCurrentRequest()
 				.path("/{id}")
-				.buildAndExpand(saved.getId())
+				.buildAndExpand(saved.id())
 				.toUri();
 		return ResponseEntity.created(location).body(saved);
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<Publisher> update(@PathVariable Long id, @Valid @RequestBody Publisher publisher) {
-		return publisherRepository.findById(id)
-				.map(existing -> {
-					existing.setCode(publisher.getCode());
-					existing.setDescription(publisher.getDescription());
-					return ResponseEntity.ok(publisherRepository.save(existing));
-				})
-				.orElse(ResponseEntity.notFound().build());
+	public PublisherResponse update(@PathVariable Long id, @Valid @RequestBody PublisherRequest request) {
+		return publisherService.update(id, request);
 	}
 
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> delete(@PathVariable Long id) {
-		if (!publisherRepository.existsById(id)) {
-			return ResponseEntity.notFound().build();
-		}
-		publisherRepository.deleteById(id);
+		publisherService.delete(id);
 		return ResponseEntity.noContent().build();
 	}
 }

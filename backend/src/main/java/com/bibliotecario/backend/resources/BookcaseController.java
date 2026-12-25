@@ -16,58 +16,42 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.bibliotecario.backend.modal.entites.Bookcase;
-import com.bibliotecario.backend.repositories.BookcaseRepository;
+import com.bibliotecario.backend.modal.dto.BookcaseRequest;
+import com.bibliotecario.backend.modal.dto.BookcaseResponse;
+import com.bibliotecario.backend.services.BookcaseService;
 
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/bookcase")
+@RequestMapping("/bookcases")
 public class BookcaseController {
 
 	@Autowired
-	private BookcaseRepository bookcaseRepository;
+	private BookcaseService bookcaseService;
 
 	@GetMapping
-	public List<Bookcase> search(@RequestParam(required = false) String hallway,
-			@RequestParam(required = false) Integer number) {
-		if (hallway != null) {
-			return bookcaseRepository.findByHallwayContainingIgnoreCase(hallway);
-		}
-		if (number != null) {
-			return bookcaseRepository.findByNumber(number);
-		}
-		return bookcaseRepository.findAll();
+	public List<BookcaseResponse> search(@RequestParam(required = false) String hallway, @RequestParam(required = false) Integer number) {
+		return bookcaseService.search(hallway, number);
 	}
 
 	@PostMapping
-	public ResponseEntity<Bookcase> insert(@Valid @RequestBody Bookcase bookcase) {
-		Bookcase saved = bookcaseRepository.save(bookcase);
+	public ResponseEntity<BookcaseResponse> insert(@Valid @RequestBody BookcaseRequest request) {
+		BookcaseResponse saved = bookcaseService.create(request);
 		URI location = ServletUriComponentsBuilder.fromCurrentRequest()
 				.path("/{id}")
-				.buildAndExpand(saved.getId())
+				.buildAndExpand(saved.id())
 				.toUri();
 		return ResponseEntity.created(location).body(saved);
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<Bookcase> update(@PathVariable Long id, @Valid @RequestBody Bookcase bookcase) {
-		return bookcaseRepository.findById(id)
-				.map(existing -> {
-					existing.setHallway(bookcase.getHallway());
-					existing.setShelf(bookcase.getShelf());
-					existing.setNumber(bookcase.getNumber());
-					return ResponseEntity.ok(bookcaseRepository.save(existing));
-				})
-				.orElse(ResponseEntity.notFound().build());
+	public BookcaseResponse update(@PathVariable Long id, @Valid @RequestBody BookcaseRequest request) {
+		return bookcaseService.update(id, request);
 	}
 
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> delete(@PathVariable Long id) {
-		if (!bookcaseRepository.existsById(id)) {
-			return ResponseEntity.notFound().build();
-		}
-		bookcaseRepository.deleteById(id);
+		bookcaseService.delete(id);
 		return ResponseEntity.noContent().build();
 	}
 }

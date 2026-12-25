@@ -2,6 +2,8 @@ package com.bibliotecario.backend.modal.entites;
 
 import java.util.Objects;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -32,7 +34,11 @@ public class Student {
 	
 	@NotNull
 	private Integer semester;
-	
+
+	@JsonIgnore
+	@Column(length = 100)
+	private String password;
+
 	
 	@NotNull
 	@JoinColumn(name = "id_course", nullable = false)
@@ -40,7 +46,15 @@ public class Student {
 	private Course course;
 	
 	public Student() {
-		
+
+	}
+
+	public String getPassword() {
+		return password;
+	}
+
+	public void setPassword(String password) {
+		this.password = password;
 	}
 
 	public Student(Long id, @NotNull String name, String email, @NotNull String code, @NotNull Integer semester,

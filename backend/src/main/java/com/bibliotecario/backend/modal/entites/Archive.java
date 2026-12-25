@@ -30,7 +30,8 @@ public class Archive {
 	@JoinColumn(name = "publisher_id", nullable = false)
 	private Publisher publisher;
 	
-	private Float quantity;
+	@Column(nullable = false)
+	private Integer quantity;
 	
 	@NotNull
 	@Column(nullable = false)
@@ -63,7 +64,7 @@ public class Archive {
 		
 	}
 
-	public Archive(Long id, Bookcase bookcase, Publisher publisher, Float quantity, String title,
+	public Archive(Long id, Bookcase bookcase, Publisher publisher, Integer quantity, String title,
 			TypeBook typebook,Integer year, Integer edition, String location, Integer volume, String author, String subtitle) {
 		this.id = id;
 		this.bookcase = bookcase;
@@ -99,11 +100,11 @@ public class Archive {
 		this.publisher = publisher;
 	}
 
-	public Float getQuantity() {
+	public Integer getQuantity() {
 		return quantity;
 	}
 
-	public void setQuantity(Float quantity) {
+	public void setQuantity(Integer quantity) {
 		this.quantity = quantity;
 	}
 
