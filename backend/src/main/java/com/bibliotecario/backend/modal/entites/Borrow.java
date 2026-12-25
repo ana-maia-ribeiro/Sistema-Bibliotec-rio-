@@ -36,12 +36,10 @@ public class Borrow {
 	@ManyToOne(optional = false)
 	private Student student;
 	
-	// Preenchida pelo servidor no POST
 	@Column(nullable = false)
 	private LocalDate dateborrow;
 	
 
-	// Preenchida na devolucao; vazia = livro ainda emprestado
 	private LocalDate datereturn;
 	
 	

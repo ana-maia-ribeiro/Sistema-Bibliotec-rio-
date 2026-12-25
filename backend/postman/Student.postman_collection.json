@@ -23,9 +23,72 @@
     {
       "key": "studentCode",
       "value": ""
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@biblioteca.local"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "description": "Copie aqui o ADMIN_PASSWORD do .env (nao versionar a senha)"
     }
   ],
   "item": [
+    {
+      "name": "0 - Login",
+      "item": [
+        {
+          "name": "POST Login ADMIN (salva {{token}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"login ok (200)\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.globals.set(\"token\", body.token);",
+                  "console.log(\"token salvo para o perfil\", body.role);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Rode primeiro. Preencha a variavel adminPassword da colecao com o ADMIN_PASSWORD do .env. O token fica na variavel global {{token}} e vale para todas as colecoes."
+          }
+        }
+      ]
+    },
     {
       "name": "0 - Preparar curso",
       "item": [
@@ -51,7 +114,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/course",
+            "url": "{{baseUrl}}/courses",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"description\": \"Informatica\",\n  \"classroom\": \"Sala 101\",\n  \"runner\": \"Matutino\",\n  \"nivel\": 1\n}"
@@ -85,10 +148,10 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/student",
+            "url": "{{baseUrl}}/students",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Joao Pereira\",\n  \"email\": \"joao.pereira@example.com\",\n  \"semester\": 1,\n  \"course\": { \"id\": {{courseId}} }\n}"
+              "raw": "{\n  \"name\": \"Joao Pereira\",\n  \"email\": \"joao.pereira@example.com\",\n  \"semester\": 1,\n  \"courseId\": {{courseId}},\n  \"password\": \"aluno123\"\n}"
             }
           }
         },
@@ -114,10 +177,10 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/student",
+            "url": "{{baseUrl}}/students",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Ana Costa\",\n  \"semester\": 3,\n  \"course\": { \"id\": {{courseId}} }\n}"
+              "raw": "{\n  \"name\": \"Ana Costa\",\n  \"semester\": 3,\n  \"courseId\": {{courseId}},\n  \"password\": \"aluno123\"\n}"
             }
           }
         }
@@ -130,28 +193,28 @@
           "name": "GET todos",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/student"
+            "url": "{{baseUrl}}/students"
           }
         },
         {
           "name": "GET por RA (code)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/student?code={{studentCode}}"
+            "url": "{{baseUrl}}/students?code={{studentCode}}"
           }
         },
         {
           "name": "GET por nome",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/student?name=Ana%20Costa"
+            "url": "{{baseUrl}}/students?name=Ana%20Costa"
           }
         },
         {
           "name": "GET por email",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/student?email=joao.pereira@example.com"
+            "url": "{{baseUrl}}/students?email=joao.pereira@example.com"
           }
         }
       ]
@@ -169,10 +232,10 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/student/{{studentId}}",
+            "url": "{{baseUrl}}/students/{{studentId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Joao Pereira\",\n  \"email\": \"joao.p@example.com\",\n  \"semester\": 2,\n  \"course\": { \"id\": {{courseId}} }\n}"
+              "raw": "{\n  \"name\": \"Joao Pereira\",\n  \"email\": \"joao.p@example.com\",\n  \"semester\": 2,\n  \"courseId\": {{courseId}},\n  \"password\": \"aluno123\"\n}"
             }
           }
         },
@@ -180,7 +243,7 @@
           "name": "DELETE Student (Ana)",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/student/{{studentId2}}"
+            "url": "{{baseUrl}}/students/{{studentId2}}"
           }
         }
       ]
@@ -198,10 +261,10 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/student",
+            "url": "{{baseUrl}}/students",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Sem Curso\",\n  \"semester\": 1\n}"
+              "raw": "{\n  \"name\": \"Sem Curso\",\n  \"semester\": 1,\n  \"password\": \"aluno123\"\n}"
             }
           }
         },
@@ -215,10 +278,10 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/student",
+            "url": "{{baseUrl}}/students",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Curso Fantasma\",\n  \"semester\": 1,\n  \"course\": { \"id\": 999999 }\n}"
+              "raw": "{\n  \"name\": \"Curso Fantasma\",\n  \"semester\": 1,\n  \"courseId\": 999999,\n  \"password\": \"aluno123\"\n}"
             }
           }
         },
@@ -232,10 +295,10 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{baseUrl}}/student/999999",
+            "url": "{{baseUrl}}/students/999999",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Ninguem\",\n  \"semester\": 1,\n  \"course\": { \"id\": {{courseId}} }\n}"
+              "raw": "{\n  \"name\": \"Ninguem\",\n  \"semester\": 1,\n  \"courseId\": {{courseId}},\n  \"password\": \"aluno123\"\n}"
             }
           }
         },
@@ -243,10 +306,219 @@
           "name": "DELETE id inexistente (404)",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/student/999999"
+            "url": "{{baseUrl}}/students/999999"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 - Acesso do aluno",
+      "item": [
+        {
+          "name": "POST Login como aluno pelo RA (salva {{studentToken}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"login ok (200)\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.globals.set(\"studentToken\", body.token);",
+                  "console.log(\"studentToken salvo para o perfil\", body.role);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{studentCode}}\",\n  \"password\": \"aluno123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "STUDENT"
+          }
+        },
+        {
+          "name": "GET /auth/me como aluno",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{studentToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /archives como aluno (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/archives",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "archives"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{studentToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /borrows como aluno (so os dele)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/borrows",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "borrows"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{studentToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /students como aluno (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{studentToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /borrows como aluno (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/borrows",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "borrows"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{studentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentCode\": \"{{studentCode}}\",\n  \"bookCode\": 1000000,\n  \"librarianId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         }
       ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
 }

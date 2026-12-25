@@ -15,7 +15,6 @@ public interface BookRepository extends JpaRepository<Book, Long> {
 
 	long countByArchiveId(Long archiveId);
 
-	// Maior codigo ja usado, base para gerar o proximo
 	@Query("select max(b.code) from Book b")
 	Integer findMaxCode();
 

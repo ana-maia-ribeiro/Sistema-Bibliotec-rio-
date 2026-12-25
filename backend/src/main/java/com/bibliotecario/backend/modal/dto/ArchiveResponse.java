@@ -11,7 +11,7 @@ public record ArchiveResponse(
 		Integer edition,
 		Integer volume,
 		String location,
-		Float quantity,
+		Integer quantity,
 		BookcaseResponse bookcase,
 		PublisherResponse publisher,
 		TypeBookResponse typebook) {

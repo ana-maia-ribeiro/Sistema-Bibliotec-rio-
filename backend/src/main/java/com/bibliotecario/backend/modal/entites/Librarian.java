@@ -1,10 +1,17 @@
 package com.bibliotecario.backend.modal.entites;
 
-import java.sql.Time;
+import java.time.LocalTime;
 import java.util.Objects;
+
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -25,20 +32,30 @@ public class Librarian {
 	private String name;
 	
 	@NotNull
+	@Column(unique = true)
 	private String email;
-	
+
+	@JsonIgnore
+	@Column(length = 100)
+	private String password;
+
+	@Enumerated(EnumType.STRING)
+	@JdbcTypeCode(SqlTypes.VARCHAR)
+	@Column(nullable = false, length = 20)
+	private Role role = Role.LIBRARIAN;
+
 	@NotNull
-	private Time entrance;
+	private LocalTime entrance;
 	
 	@NotNull
 	@Column(name = "`exit`")
-	private Time exit;
+	private LocalTime exit;
 	
 	public Librarian() {
 		
 	}
 
-	public Librarian(Long id, @NotNull String name, @NotNull String email, @NotNull Time entrance, @NotNull Time exit) {
+	public Librarian(Long id, @NotNull String name, @NotNull String email, @NotNull LocalTime entrance, @NotNull LocalTime exit) {
 		this.id = id;
 		this.name = name;
 		this.email = email;
@@ -67,19 +84,35 @@ public class Librarian {
 		this.email = email;
 	}
 
-	public Time getEntrance() {
+	public String getPassword() {
+		return password;
+	}
+
+	public void setPassword(String password) {
+		this.password = password;
+	}
+
+	public Role getRole() {
+		return role;
+	}
+
+	public void setRole(Role role) {
+		this.role = role;
+	}
+
+	public LocalTime getEntrance() {
 		return entrance;
 	}
 
-	public void setEntrance(Time entrance) {
+	public void setEntrance(LocalTime entrance) {
 		this.entrance = entrance;
 	}
 
-	public Time getExit() {
+	public LocalTime getExit() {
 		return exit;
 	}
 
-	public void setExit(Time exit) {
+	public void setExit(LocalTime exit) {
 		this.exit = exit;
 	}
 

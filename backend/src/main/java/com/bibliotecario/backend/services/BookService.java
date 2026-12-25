@@ -9,6 +9,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.bibliotecario.backend.exceptions.BusinessException;
+import com.bibliotecario.backend.modal.dto.BookRequest;
+import com.bibliotecario.backend.modal.dto.BookResponse;
 import com.bibliotecario.backend.modal.entites.Archive;
 import com.bibliotecario.backend.modal.entites.Book;
 import com.bibliotecario.backend.repositories.BookRepository;
@@ -21,6 +24,28 @@ public class BookService {
 
 	@Autowired
 	private BookRepository bookRepository;
+
+	@Autowired
+	private ArchiveService archiveService;
+
+	@Transactional(readOnly = true)
+	public List<BookResponse> search(Integer code, Long archiveId) {
+		List<Book> result;
+		if (code != null) {
+			result = bookRepository.findByCode(code);
+		} else if (archiveId != null) {
+			result = bookRepository.findByArchiveId(archiveId);
+		} else {
+			result = bookRepository.findAll();
+		}
+		return result.stream().map(BookResponse::from).toList();
+	}
+
+	@Transactional
+	public List<BookResponse> generateMissing(BookRequest request) {
+		Archive archive = archiveService.findReference(request.archiveId());
+		return generateMissingBooks(archive).stream().map(BookResponse::from).toList();
+	}
 
 	@Transactional
 	public List<Book> generateBooks(Archive archive, int quantity) {
@@ -39,19 +64,15 @@ public class BookService {
 		return bookRepository.saveAll(books);
 	}
 
-
-	@Transactional
-	public List<Book> generateMissingBooks(Archive archive) {
-		int lotQuantity = archive.getQuantity() != null ? archive.getQuantity().intValue() : 0;
+	private List<Book> generateMissingBooks(Archive archive) {
+		int lotQuantity = archive.getQuantity() != null ? archive.getQuantity() : 0;
 		long existing = bookRepository.countByArchiveId(archive.getId());
 		int missing = (int) (lotQuantity - existing);
 
 		if (missing <= 0) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-					"O lote " + archive.getId() + " ja tem todos os exemplares com codigo ("
-							+ existing + " de " + lotQuantity + ")");
+			throw new BusinessException("O lote " + archive.getId() + " ja tem todos os exemplares com codigo ("
+					+ existing + " de " + lotQuantity + ")");
 		}
 		return generateBooks(archive, missing);
 	}
-
 }

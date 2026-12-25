@@ -4,9 +4,145 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@biblioteca.local"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "description": "Copie aqui o ADMIN_PASSWORD do .env (nao versionar a senha)"
+    }
   ],
   "item": [
+    {
+      "name": "0 - Login",
+      "item": [
+        {
+          "name": "POST Login ADMIN (salva {{token}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"login ok (200)\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.globals.set(\"token\", body.token);",
+                  "console.log(\"token salvo para o perfil\", body.role);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Rode primeiro. Preencha a variavel adminPassword da colecao com o ADMIN_PASSWORD do .env. O token fica na variavel global {{token}} e vale para todas as colecoes."
+          }
+        },
+        {
+          "name": "GET /auth/me (quem esta logado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "ERRO - sem token (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/archives",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "archives"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "ERRO - senha errada (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{adminEmail}}\",\n  \"password\": \"errada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
     {
       "name": "1 - Cadastros base",
       "item": [
@@ -14,27 +150,51 @@
           "name": "POST Bookcase",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/bookcase",
-            "body": { "mode": "raw", "raw": "{\n  \"hallway\": \"A\",\n  \"shelf\": \"3\",\n  \"number\": 1\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/bookcases",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hallway\": \"A\",\n  \"shelf\": \"3\",\n  \"number\": 1\n}"
+            }
           }
         },
         {
           "name": "POST Publisher",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/publisher",
-            "body": { "mode": "raw", "raw": "{\n  \"code\": 1,\n  \"description\": \"Companhia das Letras\"\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/publishers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": 1,\n  \"description\": \"Companhia das Letras\"\n}"
+            }
           }
         },
         {
           "name": "POST Type",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/Type",
-            "body": { "mode": "raw", "raw": "{\n  \"code\": 1,\n  \"description\": \"Romance\"\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/book-types",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": 1,\n  \"description\": \"Romance\"\n}"
+            }
           }
         }
       ]
@@ -46,14 +206,25 @@
           "name": "POST Archive",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/Archive",
-            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Dom Casmurro\",\n  \"author\": \"Machado de Assis\",\n  \"year\": 1899,\n  \"edition\": 3,\n  \"volume\": 1,\n  \"quantity\": 0,\n  \"location\": \"Sala principal\",\n  \"bookcase\":  { \"id\": 1 },\n  \"publisher\": { \"id\": 1 },\n  \"typebook\":  { \"id\": 1 }\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/archives",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Dom Casmurro\",\n  \"author\": \"Machado de Assis\",\n  \"year\": 1899,\n  \"edition\": 3,\n  \"volume\": 1,\n  \"location\": \"Sala principal\",\n  \"bookcaseId\": 1,\n  \"publisherId\": 1,\n  \"typebookId\": 1\n}"
+            }
           }
         },
         {
           "name": "GET Archive (todos)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/Archive" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/archives"
+          }
         }
       ]
     },
@@ -64,60 +235,119 @@
           "name": "POST StockEntry (10 unidades)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/StockEntry",
-            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 10,\n  \"archive\": { \"id\": 1 }\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/stock-entries",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 10,\n  \"archiveId\": 1\n}"
+            }
           }
         },
         {
           "name": "POST StockEntry (5 unidades)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/StockEntry",
-            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 5,\n  \"archive\": { \"id\": 1 }\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/stock-entries",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 5,\n  \"archiveId\": 1\n}"
+            }
           }
         },
         {
           "name": "GET StockEntry (todas)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/StockEntry" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stock-entries"
+          }
         },
         {
           "name": "GET StockEntry por lote",
-          "request": { "method": "GET", "url": "{{baseUrl}}/StockEntry?archive=1" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stock-entries?archive=1"
+          }
         },
         {
           "name": "GET StockEntry por data",
-          "request": { "method": "GET", "url": "{{baseUrl}}/StockEntry?date=2026-11-20" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stock-entries?date=2026-11-20"
+          }
         },
         {
           "name": "ERRO - quantidade zero (400)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/StockEntry",
-            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 0,\n  \"archive\": { \"id\": 1 }\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/stock-entries",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"archiveId\": 1\n}"
+            }
           }
         },
         {
           "name": "ERRO - sem lote (400)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/StockEntry",
-            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 5\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/stock-entries",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 5\n}"
+            }
           }
         },
         {
           "name": "ERRO - lote inexistente (400)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/StockEntry",
-            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 5,\n  \"archive\": { \"id\": 999 }\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/stock-entries",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 5,\n  \"archiveId\": 999\n}"
+            }
           }
         }
       ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
 }

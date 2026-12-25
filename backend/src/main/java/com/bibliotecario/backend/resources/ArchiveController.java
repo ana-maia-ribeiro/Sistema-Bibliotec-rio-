@@ -16,82 +16,43 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.bibliotecario.backend.modal.entites.Archive;
-import com.bibliotecario.backend.repositories.ArchiveRepository;
+import com.bibliotecario.backend.modal.dto.ArchiveRequest;
+import com.bibliotecario.backend.modal.dto.ArchiveResponse;
+import com.bibliotecario.backend.services.ArchiveService;
 
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/Archive")
+@RequestMapping("/archives")
 public class ArchiveController {
-	
+
 	@Autowired
-	private ArchiveRepository archiveRepository;
-	
+	private ArchiveService archiveService;
+
 	@GetMapping
-	public List<Archive> search(@RequestParam(required = false) String title,
-			@RequestParam(required = false) Integer edition, @RequestParam(required = false) Integer year, 
+	public List<ArchiveResponse> search(@RequestParam(required = false) String title, @RequestParam(required = false) Integer edition, @RequestParam(required = false) Integer year,
 			@RequestParam(required = false) String publisher, @RequestParam(required = false) String author, @RequestParam(required = false) String subtitle) {
-		if (title != null) {
-			return archiveRepository.findByTitle(title);
-		}
-		if (edition != null) {
-			return archiveRepository.findByEdition(edition);
-		}
-		if (year != null) {
-			return archiveRepository.findByYear(year);
-		}
-		if (publisher != null) {
-			return archiveRepository.findByPublisherDescriptionContainingIgnoreCase(publisher);
-		}
-		if (author != null) {
-			return archiveRepository.findByAuthor(author);
-		}
-		if (subtitle != null) {
-			return archiveRepository.findBySubtitle(subtitle);
-		}
-		return archiveRepository.findAll();
+		return archiveService.search(title, edition, year, publisher, author, subtitle);
 	}
-	
-	
+
 	@PostMapping
-	public ResponseEntity<Archive> insert(@Valid @RequestBody Archive archive) {
-		Archive saved = archiveRepository.save(archive);
+	public ResponseEntity<ArchiveResponse> insert(@Valid @RequestBody ArchiveRequest request) {
+		ArchiveResponse saved = archiveService.create(request);
 		URI location = ServletUriComponentsBuilder.fromCurrentRequest()
 				.path("/{id}")
-				.buildAndExpand(saved.getId())
+				.buildAndExpand(saved.id())
 				.toUri();
 		return ResponseEntity.created(location).body(saved);
 	}
-	
+
 	@PutMapping("/{id}")
-	public ResponseEntity<Archive> update(@PathVariable Long id, @Valid @RequestBody Archive archive) {
-		return archiveRepository.findById(id)
-				.map(existing -> {
-					existing.setAuthor(archive.getAuthor());
-					existing.setBookcase(archive.getBookcase());
-					existing.setEdition(archive.getEdition());
-					existing.setLocation(archive.getLocation());
-					existing.setPublisher(archive.getPublisher());
-					existing.setQuantity(archive.getQuantity());
-					existing.setTitle(archive.getTitle());
-					existing.setTypebook(archive.getTypebook());
-					existing.setVolume(archive.getVolume());
-					existing.setYear(archive.getYear());
-					existing.setSubtitle(archive.getSubtitle());
-					
-					return ResponseEntity.ok(archiveRepository.save(existing));
-				})
-				.orElse(ResponseEntity.notFound().build());
-	}
-	
-	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> delete(@PathVariable Long id) {
-		if (!archiveRepository.existsById(id)) {
-			return ResponseEntity.notFound().build();
-		}
-		archiveRepository.deleteById(id);
-		return ResponseEntity.noContent().build();
+	public ArchiveResponse update(@PathVariable Long id, @Valid @RequestBody ArchiveRequest request) {
+		return archiveService.update(id, request);
 	}
 
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Void> delete(@PathVariable Long id) {
+		archiveService.delete(id);
+		return ResponseEntity.noContent().build();
+	}
 }

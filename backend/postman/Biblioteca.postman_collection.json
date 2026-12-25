@@ -5,11 +5,83 @@
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"variable": [
-		{ "key": "baseUrl", "value": "http://localhost:8080" },
-		{ "key": "publisherId", "value": "" },
-		{ "key": "bookcaseId", "value": "" }
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "publisherId",
+			"value": ""
+		},
+		{
+			"key": "bookcaseId",
+			"value": ""
+		},
+		{
+			"key": "adminEmail",
+			"value": "admin@biblioteca.local"
+		},
+		{
+			"key": "adminPassword",
+			"value": "",
+			"description": "Copie aqui o ADMIN_PASSWORD do .env (nao versionar a senha)"
+		}
 	],
 	"item": [
+		{
+			"name": "0 - Login",
+			"item": [
+				{
+					"name": "POST Login ADMIN (salva {{token}})",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"login ok (200)\", () => pm.response.to.have.status(200));",
+									"const body = pm.response.json();",
+									"pm.globals.set(\"token\", body.token);",
+									"console.log(\"token salvo para o perfil\", body.role);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"login\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Rode primeiro. Preencha a variavel adminPassword da colecao com o ADMIN_PASSWORD do .env. O token fica na variavel global {{token}} e vale para todas as colecoes."
+					}
+				}
+			]
+		},
 		{
 			"name": "Publisher",
 			"item": [
@@ -31,25 +103,65 @@
 					],
 					"request": {
 						"method": "POST",
-						"header": [ { "key": "Content-Type", "value": "application/json" } ],
-						"body": { "mode": "raw", "raw": "{\n  \"code\": 100,\n  \"description\": \"Companhia das Letras\"\n}" },
-						"url": { "raw": "{{baseUrl}}/publisher", "host": ["{{baseUrl}}"], "path": ["publisher"] }
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"code\": 100,\n  \"description\": \"Companhia das Letras\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/publishers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"publishers"
+							]
+						}
 					}
 				},
 				{
 					"name": "2. POST criar outra (Rocco)",
 					"request": {
 						"method": "POST",
-						"header": [ { "key": "Content-Type", "value": "application/json" } ],
-						"body": { "mode": "raw", "raw": "{\n  \"code\": 200,\n  \"description\": \"Editora Rocco\"\n}" },
-						"url": { "raw": "{{baseUrl}}/publisher", "host": ["{{baseUrl}}"], "path": ["publisher"] }
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"code\": 200,\n  \"description\": \"Editora Rocco\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/publishers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"publishers"
+							]
+						}
 					}
 				},
 				{
 					"name": "3. GET listar todas",
 					"request": {
 						"method": "GET",
-						"url": { "raw": "{{baseUrl}}/publisher", "host": ["{{baseUrl}}"], "path": ["publisher"] }
+						"url": {
+							"raw": "{{baseUrl}}/publishers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"publishers"
+							]
+						}
 					}
 				},
 				{
@@ -57,10 +169,19 @@
 					"request": {
 						"method": "GET",
 						"url": {
-							"raw": "{{baseUrl}}/publisher?code=100",
-							"host": ["{{baseUrl}}"],
-							"path": ["publisher"],
-							"query": [ { "key": "code", "value": "100" } ]
+							"raw": "{{baseUrl}}/publishers?code=100",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"publishers"
+							],
+							"query": [
+								{
+									"key": "code",
+									"value": "100"
+								}
+							]
 						}
 					}
 				},
@@ -69,10 +190,19 @@
 					"request": {
 						"method": "GET",
 						"url": {
-							"raw": "{{baseUrl}}/publisher?description=letras",
-							"host": ["{{baseUrl}}"],
-							"path": ["publisher"],
-							"query": [ { "key": "description", "value": "letras" } ]
+							"raw": "{{baseUrl}}/publishers?description=letras",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"publishers"
+							],
+							"query": [
+								{
+									"key": "description",
+									"value": "letras"
+								}
+							]
 						}
 					}
 				},
@@ -80,32 +210,84 @@
 					"name": "6. PUT atualizar publisher",
 					"request": {
 						"method": "PUT",
-						"header": [ { "key": "Content-Type", "value": "application/json" } ],
-						"body": { "mode": "raw", "raw": "{\n  \"code\": 150,\n  \"description\": \"Companhia das Letras - atualizada\"\n}" },
-						"url": { "raw": "{{baseUrl}}/publisher/{{publisherId}}", "host": ["{{baseUrl}}"], "path": ["publisher", "{{publisherId}}"] }
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"code\": 150,\n  \"description\": \"Companhia das Letras - atualizada\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/publishers/{{publisherId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"publishers",
+								"{{publisherId}}"
+							]
+						}
 					}
 				},
 				{
 					"name": "7. PUT id inexistente (espera 404)",
 					"request": {
 						"method": "PUT",
-						"header": [ { "key": "Content-Type", "value": "application/json" } ],
-						"body": { "mode": "raw", "raw": "{\n  \"code\": 1,\n  \"description\": \"nao existe\"\n}" },
-						"url": { "raw": "{{baseUrl}}/publisher/999999", "host": ["{{baseUrl}}"], "path": ["publisher", "999999"] }
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"code\": 1,\n  \"description\": \"nao existe\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/publishers/999999",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"publishers",
+								"999999"
+							]
+						}
 					}
 				},
 				{
 					"name": "8. DELETE publisher (espera 204)",
 					"request": {
 						"method": "DELETE",
-						"url": { "raw": "{{baseUrl}}/publisher/{{publisherId}}", "host": ["{{baseUrl}}"], "path": ["publisher", "{{publisherId}}"] }
+						"url": {
+							"raw": "{{baseUrl}}/publishers/{{publisherId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"publishers",
+								"{{publisherId}}"
+							]
+						}
 					}
 				},
 				{
 					"name": "9. DELETE de novo (espera 404)",
 					"request": {
 						"method": "DELETE",
-						"url": { "raw": "{{baseUrl}}/publisher/{{publisherId}}", "host": ["{{baseUrl}}"], "path": ["publisher", "{{publisherId}}"] }
+						"url": {
+							"raw": "{{baseUrl}}/publishers/{{publisherId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"publishers",
+								"{{publisherId}}"
+							]
+						}
 					}
 				}
 			]
@@ -131,25 +313,65 @@
 					],
 					"request": {
 						"method": "POST",
-						"header": [ { "key": "Content-Type", "value": "application/json" } ],
-						"body": { "mode": "raw", "raw": "{\n  \"hallway\": \"Corredor A\",\n  \"shelf\": \"Prateleira 1\",\n  \"number\": 1\n}" },
-						"url": { "raw": "{{baseUrl}}/bookcase", "host": ["{{baseUrl}}"], "path": ["bookcase"] }
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"hallway\": \"Corredor A\",\n  \"shelf\": \"Prateleira 1\",\n  \"number\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/bookcases",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bookcases"
+							]
+						}
 					}
 				},
 				{
 					"name": "2. POST criar outra (Corredor B)",
 					"request": {
 						"method": "POST",
-						"header": [ { "key": "Content-Type", "value": "application/json" } ],
-						"body": { "mode": "raw", "raw": "{\n  \"hallway\": \"Corredor B\",\n  \"shelf\": \"Prateleira 2\",\n  \"number\": 2\n}" },
-						"url": { "raw": "{{baseUrl}}/bookcase", "host": ["{{baseUrl}}"], "path": ["bookcase"] }
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"hallway\": \"Corredor B\",\n  \"shelf\": \"Prateleira 2\",\n  \"number\": 2\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/bookcases",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bookcases"
+							]
+						}
 					}
 				},
 				{
 					"name": "3. GET listar todas",
 					"request": {
 						"method": "GET",
-						"url": { "raw": "{{baseUrl}}/bookcase", "host": ["{{baseUrl}}"], "path": ["bookcase"] }
+						"url": {
+							"raw": "{{baseUrl}}/bookcases",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bookcases"
+							]
+						}
 					}
 				},
 				{
@@ -157,10 +379,19 @@
 					"request": {
 						"method": "GET",
 						"url": {
-							"raw": "{{baseUrl}}/bookcase?hallway=corredor a",
-							"host": ["{{baseUrl}}"],
-							"path": ["bookcase"],
-							"query": [ { "key": "hallway", "value": "corredor a" } ]
+							"raw": "{{baseUrl}}/bookcases?hallway=corredor a",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bookcases"
+							],
+							"query": [
+								{
+									"key": "hallway",
+									"value": "corredor a"
+								}
+							]
 						}
 					}
 				},
@@ -169,10 +400,19 @@
 					"request": {
 						"method": "GET",
 						"url": {
-							"raw": "{{baseUrl}}/bookcase?number=2",
-							"host": ["{{baseUrl}}"],
-							"path": ["bookcase"],
-							"query": [ { "key": "number", "value": "2" } ]
+							"raw": "{{baseUrl}}/bookcases?number=2",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bookcases"
+							],
+							"query": [
+								{
+									"key": "number",
+									"value": "2"
+								}
+							]
 						}
 					}
 				},
@@ -180,35 +420,97 @@
 					"name": "6. PUT atualizar bookcase",
 					"request": {
 						"method": "PUT",
-						"header": [ { "key": "Content-Type", "value": "application/json" } ],
-						"body": { "mode": "raw", "raw": "{\n  \"hallway\": \"Corredor A - Ficcao\",\n  \"shelf\": \"Prateleira 1\",\n  \"number\": 10\n}" },
-						"url": { "raw": "{{baseUrl}}/bookcase/{{bookcaseId}}", "host": ["{{baseUrl}}"], "path": ["bookcase", "{{bookcaseId}}"] }
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"hallway\": \"Corredor A - Ficcao\",\n  \"shelf\": \"Prateleira 1\",\n  \"number\": 10\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/bookcases/{{bookcaseId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bookcases",
+								"{{bookcaseId}}"
+							]
+						}
 					}
 				},
 				{
 					"name": "7. PUT id inexistente (espera 404)",
 					"request": {
 						"method": "PUT",
-						"header": [ { "key": "Content-Type", "value": "application/json" } ],
-						"body": { "mode": "raw", "raw": "{\n  \"hallway\": \"x\",\n  \"shelf\": \"x\",\n  \"number\": 0\n}" },
-						"url": { "raw": "{{baseUrl}}/bookcase/999999", "host": ["{{baseUrl}}"], "path": ["bookcase", "999999"] }
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"hallway\": \"x\",\n  \"shelf\": \"x\",\n  \"number\": 0\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/bookcases/999999",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bookcases",
+								"999999"
+							]
+						}
 					}
 				},
 				{
 					"name": "8. DELETE bookcase (espera 204)",
 					"request": {
 						"method": "DELETE",
-						"url": { "raw": "{{baseUrl}}/bookcase/{{bookcaseId}}", "host": ["{{baseUrl}}"], "path": ["bookcase", "{{bookcaseId}}"] }
+						"url": {
+							"raw": "{{baseUrl}}/bookcases/{{bookcaseId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bookcases",
+								"{{bookcaseId}}"
+							]
+						}
 					}
 				},
 				{
 					"name": "9. DELETE de novo (espera 404)",
 					"request": {
 						"method": "DELETE",
-						"url": { "raw": "{{baseUrl}}/bookcase/{{bookcaseId}}", "host": ["{{baseUrl}}"], "path": ["bookcase", "{{bookcaseId}}"] }
+						"url": {
+							"raw": "{{baseUrl}}/bookcases/{{bookcaseId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"bookcases",
+								"{{bookcaseId}}"
+							]
+						}
 					}
 				}
 			]
 		}
-	]
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	}
 }

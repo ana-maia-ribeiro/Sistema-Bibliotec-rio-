@@ -4,11 +4,83 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "courseId", "value": "1" },
-    { "key": "courseId2", "value": "2" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "courseId",
+      "value": "1"
+    },
+    {
+      "key": "courseId2",
+      "value": "2"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@biblioteca.local"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "description": "Copie aqui o ADMIN_PASSWORD do .env (nao versionar a senha)"
+    }
   ],
   "item": [
+    {
+      "name": "0 - Login",
+      "item": [
+        {
+          "name": "POST Login ADMIN (salva {{token}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"login ok (200)\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.globals.set(\"token\", body.token);",
+                  "console.log(\"token salvo para o perfil\", body.role);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Rode primeiro. Preencha a variavel adminPassword da colecao com o ADMIN_PASSWORD do .env. O token fica na variavel global {{token}} e vale para todas as colecoes."
+          }
+        }
+      ]
+    },
     {
       "name": "1 - Cadastrar",
       "item": [
@@ -28,9 +100,17 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/course",
-            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Informatica\",\n  \"classroom\": \"Sala 101\",\n  \"runner\": \"Matutino\",\n  \"nivel\": 1\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Informatica\",\n  \"classroom\": \"Sala 101\",\n  \"runner\": \"Matutino\",\n  \"nivel\": 1\n}"
+            }
           }
         },
         {
@@ -49,9 +129,17 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/course",
-            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Administracao\",\n  \"classroom\": \"Sala 205\",\n  \"runner\": \"Noturno\",\n  \"nivel\": 2\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Administracao\",\n  \"classroom\": \"Sala 205\",\n  \"runner\": \"Noturno\",\n  \"nivel\": 2\n}"
+            }
           }
         }
       ]
@@ -61,19 +149,31 @@
       "item": [
         {
           "name": "GET todos",
-          "request": { "method": "GET", "url": "{{baseUrl}}/course" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/courses"
+          }
         },
         {
           "name": "GET por nivel",
-          "request": { "method": "GET", "url": "{{baseUrl}}/course?nivel=1" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/courses?nivel=1"
+          }
         },
         {
           "name": "GET por descricao",
-          "request": { "method": "GET", "url": "{{baseUrl}}/course?description=Informatica" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/courses?description=Informatica"
+          }
         },
         {
           "name": "GET por sala",
-          "request": { "method": "GET", "url": "{{baseUrl}}/course?classroom=Sala%20205" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/courses?classroom=Sala%20205"
+          }
         }
       ]
     },
@@ -84,14 +184,25 @@
           "name": "PUT Course (muda sala e nivel)",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/course/{{courseId}}",
-            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Informatica\",\n  \"classroom\": \"Laboratorio 3\",\n  \"runner\": \"Matutino\",\n  \"nivel\": 2\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/{{courseId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Informatica\",\n  \"classroom\": \"Laboratorio 3\",\n  \"runner\": \"Matutino\",\n  \"nivel\": 2\n}"
+            }
           }
         },
         {
           "name": "DELETE Course (Administracao)",
-          "request": { "method": "DELETE", "url": "{{baseUrl}}/course/{{courseId2}}" }
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/courses/{{courseId2}}"
+          }
         }
       ]
     },
@@ -102,34 +213,71 @@
           "name": "POST sem classroom (400)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/course",
-            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Sem Sala\",\n  \"runner\": \"Matutino\",\n  \"nivel\": 1\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Sem Sala\",\n  \"runner\": \"Matutino\",\n  \"nivel\": 1\n}"
+            }
           }
         },
         {
           "name": "POST nivel em texto (400)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/course",
-            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Nivel Errado\",\n  \"classroom\": \"Sala 101\",\n  \"runner\": \"Matutino\",\n  \"nivel\": \"basico\"\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Nivel Errado\",\n  \"classroom\": \"Sala 101\",\n  \"runner\": \"Matutino\",\n  \"nivel\": \"basico\"\n}"
+            }
           }
         },
         {
           "name": "PUT id inexistente (404)",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "url": "{{baseUrl}}/course/999999",
-            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Nenhum\",\n  \"classroom\": \"Sala 0\",\n  \"runner\": \"Matutino\",\n  \"nivel\": 1\n}" }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/courses/999999",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Nenhum\",\n  \"classroom\": \"Sala 0\",\n  \"runner\": \"Matutino\",\n  \"nivel\": 1\n}"
+            }
           }
         },
         {
           "name": "DELETE id inexistente (404)",
-          "request": { "method": "DELETE", "url": "{{baseUrl}}/course/999999" }
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/courses/999999"
+          }
         }
       ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
 }
