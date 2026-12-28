@@ -14,6 +14,11 @@ public class CurrentUser {
 		return jwt().getSubject();
 	}
 
+	public Long userId() {
+		Object uid = jwt().getClaim("uid");
+		return ((Number) uid).longValue();
+	}
+
 	public Role role() {
 		return Role.valueOf(jwt().getClaimAsString("role"));
 	}

@@ -8,7 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,7 +24,7 @@ public class AdminBootstrap implements ApplicationRunner {
 	private LibrarianRepository librarianRepository;
 
 	@Autowired
-	private PasswordEncoder passwordEncoder;
+	private PasswordHasher passwordHasher;
 
 	@Value("${app.admin.email}")
 	private String adminEmail;
@@ -52,7 +51,7 @@ public class AdminBootstrap implements ApplicationRunner {
 			return l;
 		});
 		admin.setRole(Role.ADMIN);
-		admin.setPassword(passwordEncoder.encode(adminPassword));
+		admin.setPassword(passwordHasher.hash(adminPassword));
 		librarianRepository.save(admin);
 		log.info("ADMIN inicial pronto: {}", adminEmail);
 	}

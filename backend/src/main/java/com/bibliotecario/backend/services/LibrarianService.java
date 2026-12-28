@@ -3,7 +3,6 @@ package com.bibliotecario.backend.services;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,6 +13,7 @@ import com.bibliotecario.backend.modal.dto.LibrarianResponse;
 import com.bibliotecario.backend.modal.entites.Librarian;
 import com.bibliotecario.backend.modal.entites.Role;
 import com.bibliotecario.backend.repositories.LibrarianRepository;
+import com.bibliotecario.backend.security.PasswordHasher;
 
 @Service
 public class LibrarianService {
@@ -22,7 +22,7 @@ public class LibrarianService {
 	private LibrarianRepository librarianRepository;
 
 	@Autowired
-	private PasswordEncoder passwordEncoder;
+	private PasswordHasher passwordHasher;
 
 	@Transactional(readOnly = true)
 	public List<LibrarianResponse> search(String name, String email) {
@@ -76,6 +76,10 @@ public class LibrarianService {
 		if (request.role() == Role.STUDENT) {
 			throw new BusinessException("Perfil de bibliotecario deve ser ADMIN ou LIBRARIAN");
 		}
+		boolean accessChanged = librarian.getId() != null
+				&& (!request.email().equalsIgnoreCase(librarian.getEmail())
+						|| (request.role() != null && request.role() != librarian.getRole())
+						|| !isBlank(request.password()));
 		librarian.setName(request.name());
 		librarian.setEmail(request.email());
 		librarian.setEntrance(request.entrance());
@@ -84,7 +88,10 @@ public class LibrarianService {
 			librarian.setRole(request.role());
 		}
 		if (!isBlank(request.password())) {
-			librarian.setPassword(passwordEncoder.encode(request.password()));
+			librarian.setPassword(passwordHasher.hash(request.password()));
+		}
+		if (accessChanged) {
+			librarian.invalidateTokens();
 		}
 	}
 

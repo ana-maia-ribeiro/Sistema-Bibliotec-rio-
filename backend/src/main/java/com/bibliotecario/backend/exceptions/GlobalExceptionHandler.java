@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -42,6 +43,14 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(UnauthorizedException.class)
 	public ResponseEntity<ApiError> unauthorized(UnauthorizedException ex, HttpServletRequest req) {
 		return build(HttpStatus.UNAUTHORIZED, ex.getMessage(), req, null);
+	}
+
+	@ExceptionHandler(TooManyAttemptsException.class)
+	public ResponseEntity<ApiError> tooManyAttempts(TooManyAttemptsException ex, HttpServletRequest req) {
+		ResponseEntity<ApiError> response = build(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage(), req, null);
+		return ResponseEntity.status(response.getStatusCode())
+				.header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()))
+				.body(response.getBody());
 	}
 
 	@ExceptionHandler(AccessDeniedException.class)
