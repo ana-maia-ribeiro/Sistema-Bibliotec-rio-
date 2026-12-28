@@ -5,7 +5,6 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -17,6 +16,7 @@ import com.bibliotecario.backend.modal.dto.StudentResponse;
 import com.bibliotecario.backend.modal.entites.Student;
 import com.bibliotecario.backend.repositories.CourseRepository;
 import com.bibliotecario.backend.repositories.StudentRepository;
+import com.bibliotecario.backend.security.PasswordHasher;
 
 @Service
 public class StudentService {
@@ -34,7 +34,7 @@ public class StudentService {
 	private CourseRepository courseRepository;
 
 	@Autowired
-	private PasswordEncoder passwordEncoder;
+	private PasswordHasher passwordHasher;
 
 	@Transactional(readOnly = true)
 	public List<StudentResponse> search(String code, String name, String email) {
@@ -85,7 +85,10 @@ public class StudentService {
 		student.setCourse(courseRepository.findById(request.courseId())
 				.orElseThrow(() -> new BusinessException("Curso " + request.courseId() + " nao encontrado")));
 		if (request.password() != null && !request.password().isBlank()) {
-			student.setPassword(passwordEncoder.encode(request.password()));
+			student.setPassword(passwordHasher.hash(request.password()));
+			if (student.getId() != null) {
+				student.invalidateTokens();
+			}
 		}
 	}
 

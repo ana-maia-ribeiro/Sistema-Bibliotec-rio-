@@ -39,7 +39,10 @@ public class Student {
 	@Column(length = 100)
 	private String password;
 
-	
+	@JsonIgnore
+	@Column(name = "token_version", nullable = false)
+	private Integer tokenVersion = 0;
+
 	@NotNull
 	@JoinColumn(name = "id_course", nullable = false)
 	@ManyToOne
@@ -55,6 +58,14 @@ public class Student {
 
 	public void setPassword(String password) {
 		this.password = password;
+	}
+
+	public Integer getTokenVersion() {
+		return tokenVersion;
+	}
+
+	public void invalidateTokens() {
+		this.tokenVersion = tokenVersion + 1;
 	}
 
 	public Student(Long id, @NotNull String name, String email, @NotNull String code, @NotNull Integer semester,

@@ -17,22 +17,25 @@ import com.bibliotecario.backend.modal.entites.Role;
 @Service
 public class TokenService {
 
+	public static final String ISSUER = "sistema-bibliotecario";
+
 	@Autowired
 	private JwtEncoder jwtEncoder;
 
 	@Value("${app.jwt.expiration-minutes}")
 	private long expirationMinutes;
 
-	public String generate(String login, Long userId, String name, Role role) {
+	public String generate(String login, Long userId, String name, Role role, Integer tokenVersion) {
 		Instant now = Instant.now();
 		JwtClaimsSet claims = JwtClaimsSet.builder()
-				.issuer("sistema-bibliotecario")
+				.issuer(ISSUER)
 				.issuedAt(now)
 				.expiresAt(now.plus(expirationMinutes, ChronoUnit.MINUTES))
 				.subject(login)
 				.claim("uid", userId)
 				.claim("name", name)
 				.claim("role", role.name())
+				.claim("ver", tokenVersion)
 				.build();
 		JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
 		return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();

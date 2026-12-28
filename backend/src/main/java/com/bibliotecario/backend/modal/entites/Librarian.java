@@ -44,6 +44,10 @@ public class Librarian {
 	@Column(nullable = false, length = 20)
 	private Role role = Role.LIBRARIAN;
 
+	@JsonIgnore
+	@Column(name = "token_version", nullable = false)
+	private Integer tokenVersion = 0;
+
 	@NotNull
 	private LocalTime entrance;
 	
@@ -98,6 +102,14 @@ public class Librarian {
 
 	public void setRole(Role role) {
 		this.role = role;
+	}
+
+	public Integer getTokenVersion() {
+		return tokenVersion;
+	}
+
+	public void invalidateTokens() {
+		this.tokenVersion = tokenVersion + 1;
 	}
 
 	public LocalTime getEntrance() {
